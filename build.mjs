@@ -1,0 +1,17 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import {createRequire} from 'node:module';
+const base='../Tools/Reallm-Pixi3D-QA/';
+const require=createRequire(path.resolve(base,'package.json'));
+const {build}=require('esbuild');
+const old=fs.readFileSync(base+'Reallm-v18-full.html','utf8');
+const payload=old.match(/<script id="payload" type="application\/json">[\s\S]*?<\/script>/)?.[0];
+if(!payload)throw Error('Original V18 payload not found');
+const controls=fs.readFileSync('controls-v18.js','utf8');
+const bundle=await build({entryPoints:['entry-v18.mjs'],bundle:true,write:false,format:'iife',platform:'browser',target:['chrome120','safari16.4'],loader:{'.glb':'dataurl'},nodePaths:[path.resolve(base,'node_modules')],minify:true,metafile:true,legalComments:'inline'});
+const html=fs.readFileSync('template-v18.html','utf8').replace('<!-- PAYLOAD -->',()=>payload).replace('<!-- CONTROLS -->',()=>'<script>'+controls+'</script>').replace('<!-- ENTRY -->',()=>'<script>'+bundle.outputFiles[0].text.replaceAll('</script','<\\/script')+'</script>');
+fs.writeFileSync('OPEN.html',html);fs.writeFileSync('build-inputs.json',JSON.stringify(bundle.metafile,null,2));
+const sha=x=>crypto.createHash('sha256').update(x).digest('hex');
+const receipt={bytes:Buffer.byteLength(html),sha256:sha(html),baseSha256:sha(old),payloadSha256:sha(payload),basePayloadUnchanged:html.includes(payload),perspectiveSource:sha(fs.readFileSync('perspective.mjs')),baseEntry:sha(fs.readFileSync(base+'entry-v18.mjs')),entry:sha(fs.readFileSync('entry-v18.mjs')),pixiModules:Object.keys(bundle.metafile.inputs).filter(p=>p.includes('/pixi.js/')||p.includes('/@pixi/3d/')).length};
+fs.writeFileSync('build-receipt.json',JSON.stringify(receipt,null,2));console.log(JSON.stringify(receipt));

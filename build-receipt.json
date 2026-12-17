@@ -1,0 +1,11 @@
+{
+  "bytes": 34247827,
+  "sha256": "dcbf2b7c983dd9c8b82b9893ab0c3c8b0b5ef2c780f2e33b612a11aa361ae2d9",
+  "baseSha256": "53c72092cf7a86c700f24c80947a9d60e615e865b7df76d3e7001416e67eaaff",
+  "payloadSha256": "63615139149630e9622a2c829cc71a9731dd2bf00d3be2e57ff0d1021c6f89e5",
+  "basePayloadUnchanged": true,
+  "perspectiveSource": "a3a85055876f3520dbfed974ea41bda08e4df833ea25102897deaacd813cdf9b",
+  "baseEntry": "c74ff975e1752c746cfc49c8520f961c31aaea09ee26acb32592fb9933f841d2",
+  "entry": "e03c8c5495359e69ccab3179af768bac46ead3c0bd7dfaaf571131e1b1f0066e",
+  "pixiModules": 1116
+}

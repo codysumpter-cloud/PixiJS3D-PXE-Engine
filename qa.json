@@ -1,0 +1,447 @@
+{
+  "checks": [
+    {
+      "name": "V18 boots",
+      "pass": true
+    },
+    {
+      "name": "Scene desert",
+      "pass": true
+    },
+    {
+      "name": "Same app, canvas and one document",
+      "pass": true
+    },
+    {
+      "name": "Original terrain and skeleton",
+      "pass": true
+    },
+    {
+      "name": "Day render not flat",
+      "pass": true
+    },
+    {
+      "name": "View model visible in lower scene",
+      "pass": true
+    },
+    {
+      "name": "Sky gradient renders distinct levels",
+      "pass": true
+    },
+    {
+      "name": "Two cloud layers affect sky pixels",
+      "pass": true
+    },
+    {
+      "name": "Ripple shading affects ground",
+      "pass": true
+    },
+    {
+      "name": "6000 dust motes and visible dust",
+      "pass": true
+    },
+    {
+      "name": "Day night output differs",
+      "pass": true
+    },
+    {
+      "name": "Original animation previews differ",
+      "pass": true
+    },
+    {
+      "name": "Rest pose animation track",
+      "pass": true
+    },
+    {
+      "name": "Static perspective shadow map reused",
+      "pass": true
+    },
+    {
+      "name": "Walk and sprint advance player",
+      "pass": true
+    },
+    {
+      "name": "Arms fade to rest after walking",
+      "pass": true
+    },
+    {
+      "name": "Scene ruins",
+      "pass": true
+    },
+    {
+      "name": "Original renderer reactivated",
+      "pass": true
+    },
+    {
+      "name": "Scene hills",
+      "pass": true
+    },
+    {
+      "name": "Scene tavern",
+      "pass": true
+    },
+    {
+      "name": "Scene desert",
+      "pass": true
+    },
+    {
+      "name": "Perspective state retained",
+      "pass": true
+    },
+    {
+      "name": "Scene ruins",
+      "pass": true
+    },
+    {
+      "name": "Scene minimal",
+      "pass": true
+    },
+    {
+      "name": "Minimal original procedural scene and campfire",
+      "pass": true
+    },
+    {
+      "name": "Minimal orthographic rotation",
+      "pass": true
+    },
+    {
+      "name": "Scene minimal-fps",
+      "pass": true
+    },
+    {
+      "name": "Minimal first person shares GPU and has source geometry",
+      "pass": true
+    },
+    {
+      "name": "Minimal first-person walker",
+      "pass": true
+    },
+    {
+      "name": "Scene desert",
+      "pass": true
+    },
+    {
+      "name": "Desert retained across minimal examples",
+      "pass": true
+    },
+    {
+      "name": "Scene ruins",
+      "pass": true
+    },
+    {
+      "name": "Hero restored after minimal example",
+      "pass": true
+    },
+    {
+      "name": "No runtime or shader errors",
+      "pass": true
+    }
+  ],
+  "errors": [],
+  "consoleErrors": [],
+  "screenshots": [
+    {
+      "name": "ortho-before.png",
+      "unique": 615,
+      "zones": [
+        7189404,
+        7398504,
+        7405153
+      ],
+      "width": 1280,
+      "height": 720
+    },
+    {
+      "name": "desert-day.png",
+      "unique": 1945,
+      "zones": [
+        10840625,
+        10649402,
+        8242107
+      ],
+      "width": 1280,
+      "height": 720
+    },
+    {
+      "name": "desert-noarms.png",
+      "unique": 1663,
+      "zones": [
+        10840625,
+        10649402,
+        9765619
+      ],
+      "width": 1280,
+      "height": 720
+    },
+    {
+      "name": "desert-clear-sky.png",
+      "unique": 1057,
+      "zones": [
+        10639789,
+        10601654,
+        9765619
+      ],
+      "width": 1280,
+      "height": 720
+    },
+    {
+      "name": "desert-no-ripples.png",
+      "unique": 952,
+      "zones": [
+        10639789,
+        10603573,
+        9824151
+      ],
+      "width": 1280,
+      "height": 720
+    },
+    {
+      "name": "desert-dust.png",
+      "unique": 1672,
+      "zones": [
+        10841121,
+        10649599,
+        9765619
+      ],
+      "width": 1280,
+      "height": 720
+    },
+    {
+      "name": "desert-night.png",
+      "unique": 553,
+      "zones": [
+        2626564,
+        3203765,
+        3199537
+      ],
+      "width": 1280,
+      "height": 720
+    },
+    {
+      "name": "pose-walk.png",
+      "unique": 2079,
+      "zones": [
+        10840796,
+        10649610,
+        8208527
+      ],
+      "width": 1280,
+      "height": 720
+    },
+    {
+      "name": "pose-sprint.png",
+      "unique": 2091,
+      "zones": [
+        10840880,
+        10522077,
+        7628699
+      ],
+      "width": 1280,
+      "height": 720
+    },
+    {
+      "name": "desert-walk.png",
+      "unique": 1874,
+      "zones": [
+        10843373,
+        10335653,
+        8260857
+      ],
+      "width": 1280,
+      "height": 720
+    },
+    {
+      "name": "ortho-after.png",
+      "unique": 617,
+      "zones": [
+        7296466,
+        7439168,
+        7468575
+      ],
+      "width": 1280,
+      "height": 720
+    },
+    {
+      "name": "hills.png",
+      "unique": 128,
+      "zones": [
+        8670841,
+        7652498,
+        8495755
+      ],
+      "width": 1280,
+      "height": 720
+    },
+    {
+      "name": "tavern.png",
+      "unique": 1238,
+      "zones": [
+        563713,
+        3956452,
+        2215740
+      ],
+      "width": 1280,
+      "height": 720
+    },
+    {
+      "name": "minimal-orthographic.png",
+      "unique": 234,
+      "zones": [
+        7132235,
+        7179018,
+        7126913
+      ],
+      "width": 1280,
+      "height": 720
+    },
+    {
+      "name": "minimal-perspective.png",
+      "unique": 1410,
+      "zones": [
+        9548864,
+        9007606,
+        7122052
+      ],
+      "width": 1280,
+      "height": 720
+    }
+  ],
+  "desert": {
+    "variant": "desert",
+    "ready": true,
+    "x": 0,
+    "z": -25,
+    "yaw": 0,
+    "pitch": 0,
+    "eye": 4.2015311170802505,
+    "distance": 0,
+    "speed": 0,
+    "triangles": 527480,
+    "vertices": 264121,
+    "joints": 39,
+    "clips": [
+      "Arms_Walk",
+      "Arms_Sprint"
+    ],
+    "frames": 3,
+    "features": {
+      "smoothLighting": true,
+      "clouds": true,
+      "dust": true,
+      "ripples": true,
+      "edges": true
+    },
+    "fov": 60,
+    "far": 300,
+    "walkSpeed": 3.5,
+    "sprintSpeed": 6,
+    "lookScale": 1,
+    "haze": 0.006,
+    "sunGlow": 0.6,
+    "ripple": 0.35,
+    "rippleWavelength": 0.25,
+    "rippleHeading": 200,
+    "rippleStart": 6,
+    "rippleEnd": 20,
+    "rippleSlope": 22,
+    "terminator": 0.35,
+    "sand": 13939848,
+    "dust": 0.4,
+    "dustSize": 1,
+    "penumbra": 0.3,
+    "exposure": 1,
+    "cloud0": 0.4,
+    "cloud1": 0.25,
+    "cloudOpacity0": 0.55,
+    "cloudOpacity1": 0.7,
+    "cloudHeight0": 8000,
+    "cloudHeight1": 2500,
+    "cloudLength0": 6000,
+    "cloudLength1": 2500,
+    "cloudBrightness": 1,
+    "shadows": true,
+    "showArms": true,
+    "edges": true,
+    "showNdl": false,
+    "testColours": false,
+    "hold": false,
+    "clip": "off",
+    "stride": 0.25,
+    "active": true,
+    "shadowUpdates": 1,
+    "shadowReuses": 4,
+    "clipDurations": [
+      1,
+      1
+    ],
+    "restTracks": 117,
+    "dustMotes": 2400,
+    "posePhase": 0,
+    "restWeight": 1
+  },
+  "armDiff": {
+    "top": 0,
+    "bottom": 79760,
+    "total": 79760
+  },
+  "skyTop": {
+    "avg": [
+      190.41816652649285,
+      194.8470984020185,
+      193.30025231286797
+    ],
+    "unique": 244
+  },
+  "skyHorizon": {
+    "avg": [
+      202.34701429772917,
+      201.03700588730024,
+      191.69840201850295
+    ],
+    "unique": 230
+  },
+  "cloudDiff": {
+    "top": 65637,
+    "bottom": 0,
+    "total": 77838
+  },
+  "rippleDiff": {
+    "top": 0,
+    "bottom": 14817,
+    "total": 14817
+  },
+  "dustDiff": {
+    "top": 173,
+    "bottom": 17,
+    "total": 262
+  },
+  "poseDiff": {
+    "top": 99,
+    "bottom": 125796,
+    "total": 125954
+  },
+  "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "perf": {
+    "samples": 297,
+    "median": 6.900000000001455,
+    "p95": 7.100000000000364,
+    "shadowUpdates": 0,
+    "shadowReuses": 297
+  },
+  "move": {
+    "walk": 5.265399999999943,
+    "run": 9.06600000000007
+  },
+  "minimal": {
+    "grass": 81209,
+    "meshes": 5,
+    "fire": 1,
+    "actorAbsent": true
+  },
+  "minimalPerspective": {
+    "triangles": 51428,
+    "far": 50,
+    "arms": false,
+    "canvas": true
+  }
+}

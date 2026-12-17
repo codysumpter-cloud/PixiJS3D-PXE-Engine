@@ -1,0 +1,98 @@
+{
+  "checks": [
+    {
+      "name": "V18 standalone hash unchanged",
+      "pass": true
+    },
+    {
+      "name": "Final standalone hash matches receipt",
+      "pass": true
+    },
+    {
+      "name": "Original assets and WASM byte identical",
+      "pass": true
+    },
+    {
+      "name": "No Three.js or React Three Fiber modules",
+      "pass": true
+    },
+    {
+      "name": "Exact controlled scenery parity",
+      "pass": true
+    },
+    {
+      "name": "AudioWorklet continuity",
+      "pass": true
+    },
+    {
+      "name": "Original hero attack",
+      "pass": true
+    },
+    {
+      "name": "Original fireball",
+      "pass": true
+    },
+    {
+      "name": "Moving perspective remains playable",
+      "pass": true
+    },
+    {
+      "name": "No runtime errors",
+      "pass": true
+    }
+  ],
+  "errors": [],
+  "threeImports": [],
+  "parity": [
+    {
+      "hour": 15,
+      "rain": 0,
+      "pixels": 518400,
+      "changed": 0,
+      "mae": 0,
+      "max": 0,
+      "exact": true,
+      "eye": true
+    },
+    {
+      "hour": 0,
+      "rain": 0,
+      "pixels": 518400,
+      "changed": 0,
+      "mae": 0,
+      "max": 0,
+      "exact": true,
+      "eye": true
+    },
+    {
+      "hour": 12,
+      "rain": 0.65,
+      "pixels": 518400,
+      "changed": 0,
+      "mae": 0,
+      "max": 0,
+      "exact": true,
+      "eye": true
+    }
+  ],
+  "controlledExact": true,
+  "audio": {
+    "backend": "worklet",
+    "stats": {
+      "type": "stats",
+      "id": null,
+      "blocks": 375,
+      "frames": 48000,
+      "gaps": 0,
+      "rms": 0.00880892474275464,
+      "peak": 0.043062273412942886,
+      "bad": 0
+    }
+  },
+  "moving": {
+    "samples": 280,
+    "median": 6.600000000000364,
+    "p95": 7.199999999999818,
+    "distance": 6.792449999999949
+  }
+}

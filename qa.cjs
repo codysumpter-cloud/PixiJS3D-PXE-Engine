@@ -1,0 +1,55 @@
+const {createRequire}=require('node:module'),path=require('node:path'),fs=require('node:fs'),{pathToFileURL}=require('node:url'),assert=require('node:assert/strict');
+const req=createRequire(path.resolve('../Tools/Reallm-Pixi3D-QA/package.json')), {chromium}=req('playwright-core'),{PNG}=req('pngjs');
+const out={checks:[],errors:[],consoleErrors:[],screenshots:[]};
+function check(name,result){out.checks.push({name,pass:!!result});console.log(name,!!result);assert(result,name);}
+function stats(name){const a=PNG.sync.read(fs.readFileSync(name));const unique=new Set(),zones=[0,0,0];for(let y=0;y<a.height;y+=4)for(let x=0;x<a.width;x+=4){const i=(y*a.width+x)*4;unique.add(a.data[i]*65536+a.data[i+1]*256+a.data[i+2]);zones[Math.min(2,Math.floor(y/a.height*3))]+=(a.data[i]+a.data[i+1]+a.data[i+2]);}return{unique:unique.size,zones,width:a.width,height:a.height}}
+function region(a,x0,y0,x1,y1){const p=PNG.sync.read(fs.readFileSync(a));let n=0,sum=[0,0,0],set=new Set();for(let y=Math.floor(y0*p.height);y<Math.floor(y1*p.height);y+=2)for(let x=Math.floor(x0*p.width);x<Math.floor(x1*p.width);x+=2){const i=(y*p.width+x)*4;for(let c=0;c<3;c++)sum[c]+=p.data[i+c];n++;set.add(p.data[i]*65536+p.data[i+1]*256+p.data[i+2]);}return{avg:sum.map(s=>s/n),unique:set.size};}
+function diff(a,b){const p=PNG.sync.read(fs.readFileSync(a)),q=PNG.sync.read(fs.readFileSync(b));let top=0,bottom=0,total=0;for(let y=0;y<p.height;y++)for(let x=0;x<p.width;x++){let i=(y*p.width+x)*4;if(Math.abs(p.data[i]-q.data[i])+Math.abs(p.data[i+1]-q.data[i+1])+Math.abs(p.data[i+2]-q.data[i+2])>20){total++;if(y<p.height*.35)top++;if(y>p.height*.55)bottom++;}}return{top,bottom,total};}
+(async()=>{let b;
+try{b=await chromium.launch({channel:'chrome',headless:true,args:['--enable-webgl','--enable-unsafe-swiftshader','--disable-background-timer-throttling','--disable-renderer-backgrounding']});const p=await b.newPage({viewport:{width:1280,height:720}});p.on('pageerror',e=>{out.errors.push(String(e));console.log('PAGE ERROR',String(e));});p.on('console',m=>{if(m.type()==='error'){let s=m.text().slice(0,2000);out.consoleErrors.push(s);console.log('CONSOLE ERROR',s);}});
+await p.goto(pathToFileURL(path.resolve('OPEN.html')).href);
+await p.waitForFunction(()=>window.__reallm?.status==='ready'||window.__reallm?.status==='error',{},{timeout:90000});
+check('V18 boots',await p.evaluate(()=>__reallm.status==='ready'));console.log('BASE',await p.evaluate(()=>({assets:__reallm.assets.length,audio:__reallm.audioBackend,frames:__reallm.frames,scene:__reallm.state.scene,renderer:__reallm.app.renderer.constructor.name})));
+await p.evaluate(()=>{window.qaCanvas=__reallm.app.canvas;window.qaApp=__reallm.app;window.qaView=__reallm.view;__reallm.state.paused=true;__reallm.state.hour=12;document.querySelector('#hour').dispatchEvent(new Event('input'));__reallm.state.hour=12;});
+async function shot(name){await p.waitForTimeout(400);await p.locator('#frame').screenshot({path:name,timeout:45000});out.screenshots.push({name,...stats(name)});}
+async function go(scene){await p.evaluate(scene=>{window.qaSwitch=__reallm.setScene(scene);},scene);await p.waitForFunction(scene=>__reallm.activeScene===scene&&document.querySelector('#boot').hidden||__reallm.perspectiveError||__reallm.status==='error',scene,{timeout:90000});console.log('SCENE',await p.evaluate(()=>({scene:__reallm.activeScene,mode:__reallm.mode,error:__reallm.perspectiveError,frames:__reallm.frames,status:__reallm.status})));check('Scene '+scene,await p.evaluate(s=>__reallm.activeScene===s&&!__reallm.perspectiveError,scene));}
+await shot('ortho-before.png');
+await go('desert');
+check('Same app, canvas and one document',await p.evaluate(()=>qaApp===__reallm.app&&qaCanvas===__reallm.app.canvas&&document.querySelectorAll('canvas').length===1&&qaView===__reallm.view&&qaView.visible===false));
+const state=await p.evaluate(()=>({...__reallm.perspective.state}));out.desert={...state,phases:undefined};console.log('DESERT',{triangles:state.triangles,vertices:state.vertices,joints:state.joints,clips:state.clips,clipDurations:state.clipDurations,restTracks:state.restTracks});check('Original terrain and skeleton',state.triangles>500000&&state.joints===39);
+await p.evaluate(()=>{const d=__reallm;d.state.hour=12;d.state.paused=true;d.state.cloudCover=0;d.perspective.state.dust=0;d.perspective.refresh();});
+await shot('desert-day.png');check('Day render not flat',stats('desert-day.png').unique>100);
+await p.evaluate(()=>__reallm.perspective.setArms(false));await shot('desert-noarms.png');out.armDiff=diff('desert-day.png','desert-noarms.png');console.log('ARM DIFF',out.armDiff);check('View model visible in lower scene',out.armDiff.bottom>500&&out.armDiff.top<1000);
+out.skyTop=region('desert-noarms.png',.03,.02,.35,.1);out.skyHorizon=region('desert-noarms.png',.03,.32,.35,.40);console.log('SKY',out.skyTop,out.skyHorizon);check('Sky gradient renders distinct levels',out.skyTop.unique>5&&Math.abs(out.skyTop.avg[0]-out.skyHorizon.avg[0])>5);
+await p.evaluate(()=>{const q=__reallm.perspective;q.state.cloud0=q.state.cloud1=0;q.refresh();});await shot('desert-clear-sky.png');out.cloudDiff=diff('desert-noarms.png','desert-clear-sky.png');check('Two cloud layers affect sky pixels',out.cloudDiff.top>500);console.log('CLOUDS',out.cloudDiff);
+await p.evaluate(()=>{const q=__reallm.perspective;q.state.ripple=0;q.refresh();});await shot('desert-no-ripples.png');out.rippleDiff=diff('desert-clear-sky.png','desert-no-ripples.png');check('Ripple shading affects ground',out.rippleDiff.bottom>500);console.log('RIPPLES',out.rippleDiff);
+await p.evaluate(()=>{const q=__reallm.perspective;q.state.ripple=.35;q.state.cloud0=.4;q.state.cloud1=.25;q.state.dust=1;q.refresh();});await shot('desert-dust.png');check('6000 dust motes and visible dust',await p.evaluate(()=>__reallm.perspective.state.dustMotes===6000));out.dustDiff=diff('desert-noarms.png','desert-dust.png');console.log('DUST',out.dustDiff);
+await p.evaluate(()=>{const q=__reallm.perspective;q.state.dust=0;q.refresh();});
+await p.evaluate(()=>{__reallm.state.hour=0;__reallm.perspective.refresh();});await shot('desert-night.png');check('Day night output differs',diff('desert-noarms.png','desert-night.png').total>10000);
+await p.evaluate(()=>{__reallm.state.hour=12;__reallm.perspective.setArms(true);__reallm.perspective.state.dust=.4;__reallm.perspective.reset();});
+await p.evaluate(()=>{const q=__reallm.perspective;q.state.clip='walk';q.state.hold=true;q.state.stride=.2;});await shot('pose-walk.png');
+await p.evaluate(()=>{const q=__reallm.perspective;q.state.clip='sprint';q.state.stride=.65;});await shot('pose-sprint.png');
+out.poseDiff=diff('pose-walk.png','pose-sprint.png');check('Original animation previews differ',out.poseDiff.bottom>1000);
+await p.evaluate(()=>{const q=__reallm.perspective;q.state.clip='off';q.state.hold=false;q.reset();});
+check('Rest pose animation track',await p.evaluate(()=>__reallm.perspective.state.restTracks>0&&__reallm.perspective.restClip.weight===1));
+out.gpu=await p.evaluate(()=>{const gl=__reallm.app.renderer.gl,e=gl.getExtension('WEBGL_debug_renderer_info');return e?gl.getParameter(e.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER);});console.log('GPU',out.gpu);
+out.perf=await p.evaluate(()=>new Promise(resolve=>{const s=__reallm.perspective.state,start=s.shadowUpdates,reuse=s.shadowReuses,frames=[];let prev=performance.now(),begin=prev;function loop(now){frames.push(now-prev);prev=now;if(now-begin<2000)requestAnimationFrame(loop);else{frames.sort((a,b)=>a-b);resolve({samples:frames.length,median:frames[Math.floor(frames.length/2)],p95:frames[Math.floor(frames.length*.95)],shadowUpdates:s.shadowUpdates-start,shadowReuses:s.shadowReuses-reuse});}}requestAnimationFrame(loop);}));
+console.log('PERF',out.perf);check('Static perspective shadow map reused',out.perf.shadowReuses>0);
+
+await p.keyboard.down('w');await p.waitForTimeout(1500);await p.keyboard.up('w');let walk=await p.evaluate(()=>__reallm.perspective.state.distance);
+await p.keyboard.down('Shift');await p.keyboard.down('w');await p.waitForTimeout(1500);await p.keyboard.up('w');await p.keyboard.up('Shift');let run=await p.evaluate(()=>__reallm.perspective.state.distance)-walk;out.move={walk,run};console.log('MOVE',out.move);check('Walk and sprint advance player',walk>0.4&&run>0.4);
+await shot('desert-walk.png');await p.waitForTimeout(1500);check('Arms fade to rest after walking',await p.evaluate(()=>__reallm.perspective.state.restWeight>.99));
+await go('ruins');check('Original renderer reactivated',await p.evaluate(()=>qaView.visible&&!__reallm.perspective.view.visible&&!__reallm.perspective.armsView.visible&&qaCanvas===__reallm.app.canvas));
+await shot('ortho-after.png');
+await go('hills');await shot('hills.png');await go('tavern');await shot('tavern.png');await go('desert');check('Perspective state retained',await p.evaluate(()=>__reallm.perspective.state.distance>0.4));await go('ruins');
+await go('minimal');await shot('minimal-orthographic.png');
+out.minimal=await p.evaluate(()=>({grass:__reallm.grass.minimal,meshes:__reallm.native.minimal.meshes.length,fire:__reallm.native.minimal.fires.length,actorAbsent:!__reallm.hero.parent}));console.log('MINIMAL',out.minimal);
+check('Minimal original procedural scene and campfire',out.minimal.grass>50000&&out.minimal.meshes===5&&out.minimal.fire===1&&out.minimal.actorAbsent&&stats('minimal-orthographic.png').unique>100);
+let yaw=await p.evaluate(()=>__reallm.state.yaw);await p.keyboard.press('e');await p.waitForTimeout(600);check('Minimal orthographic rotation',await p.evaluate(y=>Math.abs(__reallm.state.yaw-y)>.5,yaw));
+await go('minimal-fps');await shot('minimal-perspective.png');out.minimalPerspective=await p.evaluate(()=>({triangles:__reallm.perspective.state.triangles,far:__reallm.perspective.state.far,arms:__reallm.perspective.state.showArms,canvas:qaCanvas===__reallm.app.canvas}));console.log('MINIMAL FPS',out.minimalPerspective);
+check('Minimal first person shares GPU and has source geometry',out.minimalPerspective.triangles>51000&&out.minimalPerspective.far===50&&!out.minimalPerspective.arms&&out.minimalPerspective.canvas&&stats('minimal-perspective.png').unique>100);
+await p.keyboard.down('w');await p.waitForTimeout(900);await p.keyboard.up('w');check('Minimal first-person walker',await p.evaluate(()=>__reallm.perspective.state.distance>1));
+await go('desert');check('Desert retained across minimal examples',await p.evaluate(()=>__reallm.perspective.state.variant==='desert'&&__reallm.perspective.state.distance>1&&__reallm.perspective.state.joints===39&&!__reallm.perspectiveScenes['minimal-fps'].view.visible));
+await go('ruins');check('Hero restored after minimal example',await p.evaluate(()=>__reallm.hero.parent===__reallm.worlds.ruins&&qaView.visible&&document.querySelectorAll('canvas').length===1));
+check('No runtime or shader errors',!out.errors.length&&!out.consoleErrors.length);
+}catch(e){out.failure=String(e.stack||e);console.error(out.failure);process.exitCode=1;}finally{fs.writeFileSync('qa.json',JSON.stringify(out,null,2));if(b)await b.close();}})();
